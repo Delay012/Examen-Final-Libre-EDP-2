@@ -1,5 +1,7 @@
 package entradaDatos;
 
+import java.util.Scanner;
+
 /**
  * Clase para facilitar operaciones de carga por teclado en consola estándar
  */
@@ -11,86 +13,101 @@ public class Consola {
      * método: int x = Consola.readInt();
      */
 
+    private static Scanner scanner = new Scanner(System.in);
+
     /**
-     * Lee un string desde teclado. El string termina con un salto de linea
-     *
-     * @return el string leido (sin el salto de linea)
+     * Reads a line from the console until the user presses ENTER. The line is
+     * trimmed and returned as a String.
+     * 
+     * @return the line read from the console
      */
     public static String readLine() {
-        int ch;
-        String r = "";
-        boolean done = false;
-        while (!done) {
-            try {
-                ch = System.in.read();
-                if (ch < 0 || (char) ch == '\n') {
-                    done = true;
-                } else {
-                    if ((char) ch != '\r') {
-                        r = r + (char) ch;
-                    }
-                }
-            } catch (java.io.IOException e) {
-                done = true;
-            }
-        }
-        return r;
+        return scanner.nextLine();
     }
 
     /**
-     * Lee un integer desde teclado. La entrada termina con un salto de linea
-     *
-     * @return el valor cargado, como un int
+     * Reads an int from the console until the user presses ENTER. The int is
+     * trimmed and returned as a int. If the line read is not a valid int, the
+     * method will keep asking until a valid int is read.
+     * 
+     * @return the int read from the console
      */
     public static int readInt() {
+        int x = 0;
         while (true) {
             try {
-                return Integer.parseInt(readLine().trim());
+                x = Integer.parseInt(readLine());
+                break;
             } catch (NumberFormatException e) {
-                System.out.println("No es un integer. Por favor, pruebe otra vez!");
+                System.out.println("Error: " + e.getMessage());
             }
         }
+        return x;
     }
 
     /**
-     * Lee un double desde teclado. La entrada termina con un salto de linea
-     *
-     * @return el valor cargado, como un double
+     * Reads a double from the console until the user presses ENTER. The double
+     * is trimmed and returned as a double. If the line read is not a valid
+     * double, the method will keep asking until a valid double is read.
+     * 
+     * @return the double read from the console
      */
     public static double readDouble() {
+        double x = 0;
         while (true) {
             try {
-                return Double.parseDouble(readLine().trim());
+                x = Double.parseDouble(readLine());
+                break;
             } catch (NumberFormatException e) {
-                System.out.println("No es un flotante. " + "Por favor, pruebe otra vez!");
+                System.out.println("Error: " + e.getMessage());
             }
         }
+        return x;
     }
 
     /**
-     * Muestra un prompt (S/N) para indicar si se desea continuar. El valor por
-     * defecto es N
+     * Reads a float from the console until the user presses ENTER. The float
+     * is trimmed and returned as a float. If the line read is not a valid
+     * float, the method will keep asking until a valid float is read.
+     * 
+     * @return the float read from the console
+     */
+    public static float readFloat() {
+        float x = 0;
+        while (true) {
+            try {
+                x = Float.parseFloat(readLine());
+                break;
+            } catch (NumberFormatException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+        return x;
+    }
+
+    /**
+     * Displays a message on the console asking the user if he/she wants to
+     * continue. The user must press 's' or 'n'. If the user presses any other
+     * key, a loop is repeated until the user presses 's' or 'n'.
      *
-     * @return True si se desea continuar
+     * @return true if the user wants to continue, false otherwise
      */
     public static boolean deseaContinuar() {
-        String input;
+        boolean continuar = false;
+        char respuesta = ' ';
         do {
-            System.out.print("Continuar [s/N] --> ");
-            input = readLine().trim();
-            if (input.equals("")) {
-                input = "n";
-            }
-        } while (!input.equalsIgnoreCase("s") && !input.equalsIgnoreCase("n"));
-
-        return input.equalsIgnoreCase("s");
+            System.out.print("¿Desea continuar? (s/n)> ");
+            respuesta = Character.toLowerCase(readLine().charAt(0));
+        } while (respuesta != 's' && respuesta != 'n');
+        continuar = respuesta == 's';
+        return continuar;
     }
 
     /**
-     * Espera que el usuario presione enter para continuar
+     * Shows a message on the console and waits for the user to press ENTER.
      */
-    public static void esperar() {
-        System.out.print("Presione <ENTER> para continuar...");
+    public static void pausa() {
+        System.out.println("Pulse ENTER para continuar...");
         readLine();
     }
 }

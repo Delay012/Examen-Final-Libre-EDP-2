@@ -25,7 +25,7 @@ public class Principal {
         }
         m2.cerrarArchivo();
     }
-    
+
     public static void listar() {
         System.out.println("-".repeat(88)); // Se puede llamar a un metodo sobre el string ya que es un objeto
         System.out.println("| Codigo | Descripcion\t\t\t\t\t      | Cod. Rubro | Precio    |");
@@ -68,10 +68,10 @@ public class Principal {
     }
 
     public static void bajaArticulos() {
-        Registro reg = new Registro();
-        System.out.print("Numero de orden--> ");
+        Registro reg = new Registro(new Articulo(), 0);
         reg.cargarNroOrden();
         m2.bajaRegistro(reg);
+        Consola.pausa();
     }
 
     public static void main(String[] args) {

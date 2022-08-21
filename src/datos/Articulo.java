@@ -165,14 +165,16 @@ public class Articulo implements Grabable {
     @Override
     public void cargarDatos() {
         do {
-            System.out.print("Codigo--> ");
-            codigo = Consola.readInt();
-        } while (codigo < 0 || codigo > TAMARCHIVO);
-        System.out.print("Descripcion--> ");
-        descripcion = Consola.readLine();
+            System.out.print("Descripcion--> ");
+            descripcion = Consola.readLine();
+        } while (descripcion.equals(""));
+        do {
         System.out.print("Codigo de rubro--> ");
         codRubro = Consola.readInt();
+        } while (codRubro < 0);
+        do {
         System.out.print("Precio--> ");
         precio = Consola.readFloat();
+        } while (precio <= 0);
     }
 }

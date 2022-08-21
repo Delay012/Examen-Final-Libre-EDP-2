@@ -158,7 +158,8 @@ public class Archivo {
             maestro.seek(0);
             maestro.seek(i * reg.tamRegistro());
         } catch (IOException e) {
-            System.out.println("Error al posicionar en el registro número " + i + ": " + e.getMessage());
+            System.out.println("Error al posicionar en el registro número " + i);
+            e.printStackTrace();
             System.exit(1);
         }
 

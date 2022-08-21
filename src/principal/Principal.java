@@ -3,7 +3,6 @@ package principal;
 import persistencia.*;
 import datos.*;
 import entradaDatos.*;
-import java.util.Scanner;
 
 public class Principal {
     private static Archivo m2;
@@ -27,19 +26,26 @@ public class Principal {
     }
 
     public static void listar() {
-        System.out.println("-".repeat(88)); // Se puede llamar a un metodo sobre el string ya que es un objeto
+        int contador = 0;
+        int caracteres = 88; // Caracteres de la tabla. Cambiar para ajustar ancho de lineas
+        System.out.println("-".repeat(caracteres)); // Se puede llamar a un metodo sobre el string ya que es un objeto
         System.out.println("| Codigo | Descripcion\t\t\t\t\t      | Cod. Rubro | Precio    |");
-        System.out.println("-".repeat(88));
+        System.out.println("-".repeat(caracteres));
         m2.abrirParaLectura();
         m2.irPrincipioArchivo();
         while (!m2.eof()) {
             Registro reg = m2.leerRegistro();
             if (reg.getActivo()) {
                 reg.mostrarRegistro(); // La clase Articulo se encarga de dar el formato de cada articulo
+                contador++;
             }
         }
         m2.cerrarArchivo();
-        System.out.println("-".repeat(88));
+        System.out.println("-".repeat(caracteres));
+        System.out.print(String.format("| Cantidad: %6d", contador));
+        System.out.print(" ".repeat(caracteres - 19));
+        System.out.println("|");
+        System.out.println("-".repeat(caracteres));
         Consola.pausa();
     }
 
@@ -48,9 +54,36 @@ public class Principal {
      */
     public static Registro leerArticulo() {
         Articulo art = new Articulo();
+        int codigo;
+        do {
+            System.out.print("Codigo--> ");
+            codigo = Consola.readInt();
+            if (obtenerArticulo(codigo) != null) {
+                System.out.println("Codigo ya existente.");
+                codigo = -1; // Invalidar codigo si ya existe el articulo, para que vuelva a pedir otro
+                             // codigo
+            }
+        } while (codigo < 0 || codigo > art.tamArchivo());
+        art.setCodigo(codigo);
         art.cargarDatos();
-        Registro reg = new Registro(art, art.getCodigo());
+        Registro reg = new Registro(art, art.getCodigo()); // Aqui es donde se indica que la clave principal es "Codigo"
         return reg;
+    }
+
+    public static Articulo obtenerArticulo(int codigo) {
+        m2.abrirParaLectura();
+        m2.buscarRegistro(codigo);
+        if (m2.eof()) {
+            return null;
+        }
+        Registro reg = m2.leerRegistro();
+        if (!reg.getActivo()) {
+            return null; // El registro no esta activo
+        }
+        Articulo art = (Articulo) reg.getDatos();
+        m2.cerrarArchivo();
+
+        return art;
     }
 
     public static void cargarArticulos() {
@@ -71,6 +104,30 @@ public class Principal {
         Registro reg = new Registro(new Articulo(), 0);
         reg.cargarNroOrden();
         m2.bajaRegistro(reg);
+        Consola.pausa();
+    }
+
+    public static void modificarArticulo() {
+        System.out.print("Codigo a modificar--> ");
+        int codigo = Consola.readInt();
+
+        m2.abrirParaLeerEscribir();
+        m2.buscarRegistro(codigo);
+        if (m2.eof()) {
+            System.out.println("No existe el registro");
+            Consola.pausa();
+            return;
+        }
+
+        Registro reg = m2.leerRegistro(); // Lee el registro existente
+        Articulo art = (Articulo) reg.getDatos();
+        art.cargarDatos();
+        reg.setDatos(art);
+        m2.cargarUnRegistro(reg); // Sobreescribe el registro ya existente
+
+        m2.cerrarArchivo();
+
+        System.out.println("Registro modificado");
         Consola.pausa();
     }
 
@@ -104,13 +161,9 @@ public class Principal {
                     bajaArticulos();
                     break;
                 case 3:
-                    System.out.println("Ingrese el artículo a modificar: ");
-                    reg = new Registro();
-                    reg.cargarNroOrden();
-                    m2.modificarRegistro(reg); // Evitamos usar reg que ya está vinculado al archivo
+                    modificarArticulo();
                     break;
                 case 4:
-                    System.out.println("Se muestra el archivo de Articulos (sin incluir 'borrados')...");
                     listar();
                     break;
             }

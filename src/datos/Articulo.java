@@ -1,7 +1,7 @@
 package datos;
 
 /**
- * Representa un artículo a la venta en un comercio cualquiera, que podrá ser
+ * Representa un artículo file la venta en un comercio cualquiera, que podrá ser
  * usado dentro de un Registro para grabar en un Archivo
  *
  */
@@ -11,69 +11,56 @@ import persistencia.*;
 
 public class Articulo implements Grabable {
 
-    private int codArt;
-    private String descripcion; // una cadena, que queremos sea de 50 caracteres máximo = 100 bytes en disco 
+    private int codigo;
+    private String descripcion; // una cadena, que queremos sea de 50 caracteres máximo = 100 bytes en disco
     private int codRubro;
-    private int precio;
+    private float precio;
 
     private static int TAMARCHIVO = 100; // cantidad de registros que tendra el archivo
     private static int TAMAREG = 112; // cantidad de bytes que tendrá el registro
-    // descripcion 100 bytes + codigo de artico 4 bytes + codigo de rubro 4 bytes + precio 4 bytes
-    // este calculo debe realizarse para toda clase que pase a integrar un registro de archivo
- 
-    /**
-     * Constructor por defecto. Los atributos quedan con valores por default
-     */
+    // descripcion 100 bytes + codigo de artico 4 bytes + codigo de rubro 4 bytes +
+    // precio 4 bytes
+    // este calculo debe realizarse para toda clase que pase file integrar un
+    // registro
+    // de archivo
+
     public Articulo() {
-	        codRubro       = 0;
-	        codArt          = 0;
-	        descripcion     = "  ";
-	        precio          = 0;
+        codigo = 0;
+        descripcion = "";
+        codRubro = 0;
+        precio = 0;
     }
 
-    /**
-     * Constructor. Inicializa cada atributo de acuerdo a los parámetros
-     */
-    public Articulo(int arti, String nom) {
-        codArt = arti;
-        descripcion = nom;
-        // Completar el resto de los datos del registro
-    }
-    
-    /**
-     * Accede al valor del codArt
-     *
-     * @return el valor del atributo codArt
-     */
-    public int getCodArt() {
-        return codArt;
+    public int getCodigo() {
+        return codigo;
     }
 
-    /**
-     * Accede al valor de la descripción
-     *
-     * @return el valor del atributo descripcion
-     */
+    public void setCodigo(int codigo) {
+        this.codigo = codigo;
+    }
+
     public String getDescripcion() {
         return descripcion;
     }
 
-    /**
-     * Cambia el valor del codArt
-     *
-     * @param c el nuevo valor del atributo codArt
-     */
-    public void setCodArt(int c) {
-        codArt = c;
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
-    /**
-     * Cambia el valor de la descripcion
-     *
-     * @param nom el nuevo valor del atributo descripcion
-     */
-    public void setDescripcion(String nom) {
-        descripcion = nom;
+    public int getCodRubro() {
+        return codRubro;
+    }
+
+    public void setCodRubro(int codRubro) {
+        this.codRubro = codRubro;
+    }
+
+    public float getPrecio() {
+        return precio;
+    }
+
+    public void setPrecio(float precio) {
+        this.precio = precio;
     }
 
     /**
@@ -84,7 +71,7 @@ public class Articulo implements Grabable {
      */
     @Override
     public int tamRegistro() {
-        return TAMAREG; 
+        return TAMAREG;
     }
 
     /**
@@ -95,69 +82,21 @@ public class Articulo implements Grabable {
      */
     @Override
     public int tamArchivo() {
-        return TAMARCHIVO; 
+        return TAMARCHIVO;
     }
-    
-    /**
-     * Carga el codigo de articulo
-     */
-    public void cargarCodigo() {
-        System.out.print("Ingrese el codigo: ");
-        int codi = Consola.readInt();
-        setCodArt(codi);
-    }
-
-    /**
-     * Carga el codigo de Rubro
-     */
-    public void cargarRubro() {
-        System.out.print("Ingrese el codigo de Rubro: ");
-        int codi = Consola.readInt();
-        setCodArt(codi);
-    }
-
-    /**
-     * Carga el Precio de articulo
-     */
-    public void cargarPrecio() {
-        System.out.print("Ingrese el Precio: ");
-        int codi = Consola.readInt();
-        setCodArt(codi);
-    }
-
-    /**
-     * Carga la descripcion de articulo
-     */
-    public void cargarDescripcion() {
-        System.out.print("Ingrese la descripción: ");
-        String nombre = Consola.readLine();
-        setDescripcion(nombre);
-    }
-    
-    /**
-     * Carga la informacion de articulo
-     */
-    @Override
-    public void cargarDatos() {
-        cargarCodigo();
-        cargarDescripcion();
-        cargarRubro();
-        cargarPrecio();
-    }    
 
     /**
      * Indica cómo grabar un objeto. Pedido por Grabable.
      *
-     * @param a el archivo donde será grabado el objeto
+     * @param file el archivo donde será grabado el objeto
      */
     @Override
-    public void grabar(RandomAccessFile a) {
+    public void grabar(RandomAccessFile file) {
         try {
-            a.writeInt(codArt);
-            Registro.writeString(a, descripcion, 50);
-            // el metodo es estatico se convoca con el nombre de la clase
-            a.writeInt(codRubro);
-            a.writeInt(precio);
+            file.writeInt(codigo);
+            Registro.writeString(file, descripcion, 50);
+            file.writeInt(codRubro);
+            file.writeFloat(precio);
         } catch (IOException e) {
             System.out.println("Error al grabar el registro: " + e.getMessage());
             System.exit(1);
@@ -167,15 +106,15 @@ public class Articulo implements Grabable {
     /**
      * Indica cómo leer un objeto. Pedido por Grabable.
      *
-     * @param a el archivo donde se hará la lectura
+     * @param file el archivo donde se hará la lectura
      */
     @Override
-    public void leer(RandomAccessFile a) {
+    public void leer(RandomAccessFile file) {
         try {
-            codArt = a.readInt();
-            descripcion = Registro.readString(a, 50).trim();
-            codRubro = a.readInt();
-            precio = a.readInt();
+            codigo = file.readInt();
+            descripcion = Registro.readString(file, 50).trim();
+            codRubro = file.readInt();
+            precio = file.readFloat();
         } catch (IOException e) {
             System.out.println("Error al leer el registro: " + e.getMessage());
             System.exit(1);
@@ -195,8 +134,8 @@ public class Articulo implements Grabable {
             return false;
         }
 
-        Articulo a = (Articulo) x;
-        return (codArt == a.codArt);
+        Articulo file = (Articulo) x;
+        return (codigo == file.codigo);
     }
 
     /**
@@ -208,26 +147,32 @@ public class Articulo implements Grabable {
      */
     @Override
     public int hashCode() {
-        return codArt;
+        return codigo;
     }
 
     /**
-     * Redefinición del heredado desde Object.
-     * Puede redefinirse segun lo que se necesite en el problema
-     *
-     * @return una cadena representando el contenido del objeto.
-     */
-    @Override
-    public String toString() {
-        return "Codigo: " + codArt + "\tDescripcion: " + descripcion;
-    }
-
-    /**
-     * Muestra un registro por pantalla
+     * Prints the attributes in a table format using String.format()
      */
     @Override
     public void mostrarRegistro() {
-        System.out.println(toString());
-        System.out.println("\t");
+        // https://www.javatpoint.com/java-string-format
+        // Los numeros entre el % y la mascara de tipo indican los caracteres que ocupa el dato en la salida
+        // En el caso del float, el que esta antes del punto indica la cantidad total de digitos del float
+        // y el que esta despues del punto, cuantos de esos digitos van a ser decimales
+        System.out.println(String.format("| %6d | %-50s | %10d | $%8.2f |", codigo, descripcion, codRubro, precio));
+    }
+
+    @Override
+    public void cargarDatos() {
+        do {
+            System.out.print("Codigo--> ");
+            codigo = Consola.readInt();
+        } while (codigo < 0 || codigo > TAMARCHIVO);
+        System.out.print("Descripcion--> ");
+        descripcion = Consola.readLine();
+        System.out.print("Codigo de rubro--> ");
+        codRubro = Consola.readInt();
+        System.out.print("Precio--> ");
+        precio = Consola.readFloat();
     }
 }

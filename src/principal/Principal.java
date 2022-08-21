@@ -1,23 +1,22 @@
 package principal;
 
-import persistencia.*; 
-import datos.*; 
-import entradaDatos.*; 
+import persistencia.*;
+import datos.*;
+import entradaDatos.*;
 import java.util.Scanner;
 
-public class Principal { 
+public class Principal {
     private static Archivo m2;
-    private static Registro reg;
-    private static Articulo art;
 
     /**
      * Muestra el contenido de un archivo (incluidos los registros marcados como
-     * borrados) es de utilidad para verificar el contenido del archivo a medida 
-     * que vamos avanzando en la resolución de modo de controlar como estan 
+     * borrados) es de utilidad para verificar el contenido del archivo a medida
+     * que vamos avanzando en la resolución de modo de controlar como estan
      * cargados los registros incluyendo los vacios o los borrados
      */
     public static void mostrarTodo() {
 
+        Registro reg;
         m2.abrirParaLeerEscribir();
         m2.irPrincipioArchivo();
         while (!m2.eof()) {
@@ -26,147 +25,95 @@ public class Principal {
         }
         m2.cerrarArchivo();
     }
-
-    /**
-     * Muestra el contenido de un archivo (sin incluir los registros marcados como
-     * borrados) 
-     */
-    public static void mostrarActivos() {
-
+    
+    public static void listar() {
+        System.out.println("-".repeat(88)); // Se puede llamar a un metodo sobre el string ya que es un objeto
+        System.out.println("| Codigo | Descripcion\t\t\t\t\t      | Cod. Rubro | Precio    |");
+        System.out.println("-".repeat(88));
         m2.abrirParaLectura();
         m2.irPrincipioArchivo();
         while (!m2.eof()) {
-            reg = m2.leerRegistro();
-            if(reg.getActivo())
-            reg.mostrarRegistro(); /* En el caso de requerirse un modo determinado de impresión
-            * por ejemplo en columnas, este método deberá organizar el titulo y encabezado del
-            * listado y convocar a leerRegistro para luego mostrarlo de acuerdo a la solicitud
-            * sin convocar al metodo mostrarRegistro */
+            Registro reg = m2.leerRegistro();
+            if (reg.getActivo()) {
+                reg.mostrarRegistro(); // La clase Articulo se encarga de dar el formato de cada articulo
+            }
         }
         m2.cerrarArchivo();
+        System.out.println("-".repeat(88));
+        Consola.pausa();
     }
 
     /**
      * Carga un registro de Articulo por teclado
      */
     public static Registro leerArticulo() {
-        Registro aux = new Registro();
-        aux.cargarNroOrden();
+        Articulo art = new Articulo();
         art.cargarDatos();
-        aux.setDatos(art);
-        aux.setActivo(true);
-        return aux; /* Si utilizaramos la instancia reg, nos encontrariamos modificando
-         * el espacio de memoria relacionado con la lectura del archivo y por lo tanto
-         * cambiaria a medida que avanzaramos sobre el archivo. OJO CON ESTO
-         */
+        Registro reg = new Registro(art, art.getCodigo());
+        return reg;
     }
-    
-    public static void cargarArticulos() {
-        Scanner entrada = new Scanner(System.in);
-        String op;
-        char opcion = 's';
-        m2.abrirParaLeerEscribir();
 
+    public static void cargarArticulos() {
+        m2.abrirParaLeerEscribir();
         try {
-            while (opcion != 'n') {
-                reg = leerArticulo();
-                m2.altaRegistro(reg);
-                System.out.print("Continuar Enter/n: ");
-                op = entrada.next();
-                op = (!op.equals("n")) ? "s" : op;
-                opcion = op.charAt(0);
-            }
+            do {
+                Registro reg = leerArticulo();
+                m2.cargarUnRegistro(reg);
+            } while (Consola.deseaContinuar());
         } catch (Exception e) {
             System.out.println("Error al cargar el archivo: " + e.getMessage());
             System.exit(1);
         }
-
         m2.cerrarArchivo();
     }
 
-    public static void main(String[] args) {
-        int op;
+    public static void bajaArticulos() {
+        Registro reg = new Registro();
+        System.out.print("Numero de orden--> ");
+        reg.cargarNroOrden();
+        m2.bajaRegistro(reg);
+    }
 
+    public static void main(String[] args) {
         try {
-            m2 = new Archivo("c:/Archivos/Articulos.dat", new Articulo()); // colocar el camino correcto del archivo que usemos
+            m2 = new Archivo("Articulos.dat", new Articulo());
         } catch (ClassNotFoundException e) {
             System.out.println("Error al crear los descriptores de archivos: " + e.getMessage());
             System.exit(1);
         }
-        
-        reg = new Registro();
-        art = new Articulo();
-        reg.setDatos(art);
-        m2.abrirParaLeerEscribir();
-        long cuantos = m2.cantidadRegistros();
-        m2.cerrarArchivo();
-        
-        if(cuantos == 0)
-            m2.crearArchivoVacio(new Registro(art, 0));
-        
-        do {
-            System.out.println("Opciones ABM de archivos");
-            System.out.println("1. Alta de un registro de Articulo");
-            System.out.println("2. Cargar el archivo de Articulos");
-            System.out.println("3. Baja de un registro de Articulo (lógica)");
-            System.out.println("4. Modificacion de un registro de Articulo");
-            System.out.println("5. Listado de Articulos Activos");
-            System.out.println("6. Listado de todos los Articulos incluyendo borrados");
-            System.out.println("7. Depuración de Artículos (bajas físicas)");
-            System.out.println("8. Borrar contenido del archivo de Articulos");
-            System.out.println("9. Salir");
 
-            System.out.print("Ingrese opcion: ");
+        int op;
+        Registro reg;
+
+        do {
+            System.out.println("----------------------------------------------------");
+            System.out.println("MENU PRINCIPAL");
+            System.out.println("----------------------------------------------------");
+            System.out.println("1. Alta de articulos");
+            System.out.println("2. Baja de articulos (lógica)");
+            System.out.println("3. Modificacion de articulo");
+            System.out.println("4. Listar articulos activos");
+            System.out.println("0. Salir");
+            System.out.print("--> ");
             op = Consola.readInt();
             switch (op) {
                 case 1:
-                    System.out.println("Ingrese los datos del registro de Artículo: ");
-                    reg = leerArticulo();
-                    m2.cargarUnRegistro(reg);
-                    break;
-
-                case 2:
-                    System.out.println("Carga de registros de Artículos: ");
                     cargarArticulos();
                     break;
-
-                case 3:
-                    System.out.println("Ingrese el artículo a borrar: ");
-                    reg.cargarNroOrden();                    
-                    m2.bajaRegistro(reg);
+                case 2:
+                    bajaArticulos();
                     break;
-
-                case 4:
+                case 3:
                     System.out.println("Ingrese el artículo a modificar: ");
+                    reg = new Registro();
                     reg.cargarNroOrden();
                     m2.modificarRegistro(reg); // Evitamos usar reg que ya está vinculado al archivo
                     break;
-
-                case 5:
+                case 4:
                     System.out.println("Se muestra el archivo de Articulos (sin incluir 'borrados')...");
-                    mostrarActivos();
+                    listar();
                     break;
-
-                case 6:
-                    System.out.println("Se muestra el archivo de Articulos (incluyendo 'borrados')...");
-                    mostrarTodo();
-                    break;
-
-                case 7:
-                    System.out.println("Se eliminan registros de Articulos marcados...");
-                    m2.depurar();
-                    System.out.println("\nOperacion terminada...");
-                    break;
-
-                case 8:
-                    System.out.println("Borrar el contenido del Archivo de Articulos...");
-                    m2.crearArchivoVacio(new Registro(art, 0));
-                    System.out.println("\nOperacion terminada...");
-                    break;
-
-                case 9:
-                    ;
             }
-        } while (op != 9);
+        } while (op != 0);
     }
 }

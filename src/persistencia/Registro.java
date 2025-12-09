@@ -18,7 +18,6 @@ public class Registro implements Grabable {
     private Grabable datos; // los datos que seran grabados en el registro
     // para utilizar la clase Grabable sera necesario que la clase de los datos
     // herede de la interface
-
     /**
      * Crea un Registro sin datos, marcándolo como inactivo
      */

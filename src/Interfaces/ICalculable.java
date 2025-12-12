@@ -1,4 +1,4 @@
-package datos;
+package Interfaces;
 
 public interface ICalculable {
 

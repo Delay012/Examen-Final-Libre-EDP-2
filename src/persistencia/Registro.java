@@ -94,10 +94,9 @@ public class Registro implements Grabable {
     /**
      * Carga un Nro.Orden de Articulo por teclado
      */
-    public void cargarNroOrden() {
+    public void cargarNroOrden(int nroOrden) {
         System.out.print("Codigo--> ");
-        int orden = Consola.readInt();
-        nroOrden = orden;
+        nroOrden = Consola.readInt();
     }
 
     /**
